@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 
 from app.config import settings
-from app.schemas import ChatRequest, ChatResponse
+from app.schemas import AgentResponse, ChatRequest, ChatResponse
+from app.services.agent_service import AgentService
 from app.services.rag_service import RagService
 
 app = FastAPI(
@@ -35,4 +36,11 @@ def chat(request: ChatRequest):
     return rag_service.answer(
         question=request.message,
         top_k=3,
+    )
+@app.post("/agent-chat", response_model=AgentResponse)
+def agent_chat(request: ChatRequest):
+    agent_service = AgentService()
+
+    return agent_service.answer(
+        message=request.message,
     )
